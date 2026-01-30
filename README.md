@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## Список пользователей (Next.js App Router)
 
-## Getting Started
+Простое демо‑приложение на **Next.js (App Router)** для работы со списком пользователей:
 
-First, run the development server:
+- поиск по имени и email
+- добавление пользователей в избранное с сохранением в `localStorage`
+- фильтр «только избранные»
+- имитация загрузки данных (задержка и скелетон‑лоадер)
+
+---
+
+- в клиентских компонентах оставлены комментарии "почему компонент на клиенте"
+
+---
+
+## Технологии
+
+- **Next.js 16** (App Router, серверные/клиентские компоненты)
+- **React 19**
+- **TypeScript**
+- **Tailwind CSS 4 (через `@tailwindcss/postcss`)**
+
+---
+
+## Запуск проекта
+
+Установите зависимости:
+
+```bash
+npm install
+```
+
+Запустите dev‑сервер:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Приложение будет доступно по адресу `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Основной функционал
 
-## Learn More
+- **Загрузка пользователей**
 
-To learn more about Next.js, take a look at the following resources:
+  - Данные берутся из `app/lib/users.ts` (моки с персонажами Marvel).
+  - Функция `getUsers` имитирует запрос к серверу через `setTimeout` (задержка ~1.5s).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Поиск**
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+  - Поле ввода: компонент `SearchInput`.
+  - Поиск выполняется по имени и email (регистронезависимо).
+  - Текущий запрос сохраняется в query‑параметре `?search=...`, но ввод не дёргается благодаря локальному стейту.
 
-## Deploy on Vercel
+- **Избранное**
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+  - Логика в компоненте `UserList`.
+  - При клике по кнопке «В избранное» пользователь добавляется/удаляется из `Set` избранных.
+  - Избранные ID сохраняются в `localStorage`, поэтому состояние переживает перезагрузку страницы.
+  - Есть переключатель «★ Только избранные / ★ Показать всех».
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Загрузка и лоадер**
+  - Список оборачивается в `<Suspense>` на уровне `app/page.tsx`.
+  - Пока данные загружаются, показывается компонент `Loader` — скелетоны карточек пользователей.
+
+---
+
+## Структура проекта (основное)
+
+- `app/page.tsx` — главная страница, сборка layout + поиск + список.
+- `app/layout.tsx` — общий layout и шрифты.
+- `app/components/SearchInput.tsx` — клиентский компонент поиска.
+- `app/components/UserList.tsx` — клиентский список пользователей с избранным и фильтром.
+- `app/components/UsersContent.tsx` — серверный компонент, который подтягивает пользователей.
+- `app/components/Loader.tsx` — скелетон‑лоадер для списка.
+- `app/lib/users.ts` — мок‑данные и функция `getUsers`.
+- `app/types.ts` — тип `User`.
